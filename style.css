@@ -46,7 +46,7 @@ h1 {
     text-align: center;
 }
 
-/* หน้าเลือกเซ็ต */
+/* Set selection page */
 .set-selection {
     display: flex;
     flex-direction: column;
