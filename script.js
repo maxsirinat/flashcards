@@ -13,6 +13,8 @@ let projects = [];
 let studyQueue = [];
 let studyTotal = 0;
 let studyFlipped = false;
+let authRequestInProgress = false;
+let authInitializationComplete = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
@@ -80,8 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Supabase emits INITIAL_SESSION on startup. Use one auth-state listener
-  // instead of racing it against a second getSession() call.
+  // Handle restored sessions and sign-in events without allowing the initial
+  // empty session event to send the user back to the landing page mid-login.
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
       const userChanged = currentUser?.id !== session.user.id;
@@ -90,12 +92,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (userChanged || event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
         window.setTimeout(() => loadProjects(), 0);
       }
-    } else {
+      authInitializationComplete = true;
+      return;
+    }
+
+    if (event === 'INITIAL_SESSION') {
+      authInitializationComplete = true;
+      if (!authRequestInProgress && !currentUser) showAuthScreen();
+      return;
+    }
+
+    if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
       currentUser = null;
       currentProject = null;
-      if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || event === 'USER_DELETED') {
-        showAuthScreen();
-      }
+      showAuthScreen();
     }
   });
 });
@@ -151,48 +161,51 @@ function toggleAuthMode() {
 
 async function handleAuthSubmit(event) {
   event.preventDefault();
+  if (authRequestInProgress) return;
   if (!supabaseClient) {
     showAuthMessage('Sign-in service is unavailable. Please refresh the page and try again.', 'error');
     return;
   }
+
+  const submittedMode = authMode;
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-password').value;
   const button = document.getElementById('auth-submit');
+  authRequestInProgress = true;
   button.disabled = true;
-  button.textContent = authMode === 'signup' ? 'Creating account...' : 'Logging in...';
+  button.textContent = submittedMode === 'signup' ? 'Creating account...' : 'Logging in...';
   showAuthMessage('');
 
   try {
-    const authResult = authMode === 'signup'
+    const authResult = submittedMode === 'signup'
       ? await supabaseClient.auth.signUp({ email, password })
       : await supabaseClient.auth.signInWithPassword({ email, password });
     if (authResult.error) throw authResult.error;
 
-    const session = authResult.data?.session || null;
-    if (authMode === 'signup' && !session) {
+    if (submittedMode === 'signup' && !authResult.data?.session) {
       showAuthMessage('Account created. Check your email if confirmation is required, then log in.', 'success');
       return;
     }
 
-    if (session?.user) {
-      currentUser = session.user;
-      showAuthenticatedApp(session.user);
-      await loadProjects();
-      return;
-    }
-
+    // Always verify the persisted session before switching to the account view.
     const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
     if (sessionError) throw sessionError;
-    if (sessionData?.session?.user) {
-      currentUser = sessionData.session.user;
-      showAuthenticatedApp(sessionData.session.user);
-      await loadProjects();
-    } else {
-      throw new Error('No active login session was created. Please try again.');
+
+    const activeSession = authResult.data?.session || sessionData?.session;
+    if (!activeSession?.user) {
+      throw new Error('Login was not completed. Please check your email confirmation and try again.');
     }
+
+    currentUser = activeSession.user;
+    showAuthenticatedApp(activeSession.user);
+    await loadProjects();
   } catch (error) {
+    // Keep the login dialog open so the user can read and correct the problem.
+    document.getElementById('auth-screen').hidden = false;
+    document.body.classList.add('auth-open');
     showAuthMessage(getFriendlyAuthError(error), 'error');
   } finally {
+    authRequestInProgress = false;
     button.disabled = false;
     button.textContent = authMode === 'signup' ? 'Sign up' : 'Log in';
   }
