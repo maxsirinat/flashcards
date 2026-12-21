@@ -14,14 +14,19 @@ let studyQueue = [];
 let studyTotal = 0;
 let studyFlipped = false;
 let authRequestInProgress = false;
-let authInitializationComplete = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
       throw new Error('Supabase library did not load. Please refresh the page or check your connection.');
     }
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    });
   } catch (error) {
     console.error('Supabase initialization failed:', error);
   }
@@ -82,30 +87,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Handle restored sessions and sign-in events without allowing the initial
-  // empty session event to send the user back to the landing page mid-login.
+  // Restore the signed-in account on page load. A visitor without a session
+  // stays on the public landing page; the login dialog opens only on a click.
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
-      const userChanged = currentUser?.id !== session.user.id;
       currentUser = session.user;
       showAuthenticatedApp(session.user);
-      if (userChanged || event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
         window.setTimeout(() => loadProjects(), 0);
       }
-      authInitializationComplete = true;
       return;
     }
 
-    if (event === 'INITIAL_SESSION') {
-      authInitializationComplete = true;
-      if (!authRequestInProgress && !currentUser) showAuthScreen();
-      return;
-    }
-
-    if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+    if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || event === 'USER_DELETED') {
       currentUser = null;
       currentProject = null;
-      showAuthScreen();
+      projects = [];
+      showPublicLanding();
     }
   });
 });
@@ -119,12 +117,16 @@ function showAuthenticatedApp(user) {
   document.getElementById('user-email').textContent = user.email || 'User';
 }
 
-function showAuthScreen() {
+function showPublicLanding() {
   document.getElementById('app-container').style.display = 'none';
   document.getElementById('public-landing').hidden = false;
-  // Show the login modal automatically for signed-out visitors.
-  // They can close it to view the public landing page.
-  openAuthScreen('login');
+  document.getElementById('auth-screen').hidden = true;
+  document.body.classList.remove('auth-open');
+}
+
+function showAuthScreen() {
+  // Kept as a compatibility helper for any existing UI code.
+  showPublicLanding();
 }
 
 function openAuthScreen(mode = 'login') {
