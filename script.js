@@ -14,7 +14,6 @@ let studyQueue = [];
 let studyTotal = 0;
 let studyFlipped = false;
 let authRequestInProgress = false;
-let authStateInitialized = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
@@ -88,11 +87,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Keep the authenticated view stable if Supabase emits a delayed initial
-  // session event while a sign-in request is completing.
+  // Restore existing sessions through Supabase's INITIAL_SESSION event.
+  // Ignore an empty INITIAL_SESSION so it cannot overwrite a successful login.
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
-      authStateInitialized = true;
       currentUser = session.user;
       showAuthenticatedApp(session.user);
       if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
@@ -102,38 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
-      authStateInitialized = true;
       currentUser = null;
       currentProject = null;
       projects = [];
       showPublicLanding();
-      return;
-    }
-
-    // An empty INITIAL_SESSION must not override an in-flight or just
-    // completed login. The explicit getSession check below handles startup.
-    if (event === 'INITIAL_SESSION' && !authRequestInProgress && !currentUser) {
-      authStateInitialized = true;
-      showPublicLanding();
     }
   });
-
-  // Explicitly restore an existing session instead of relying only on the
-  // timing of the INITIAL_SESSION callback.
-  supabaseClient.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      console.error('Unable to restore authentication session:', error);
-      return;
-    }
-    if (data?.session?.user) {
-      currentUser = data.session.user;
-      showAuthenticatedApp(data.session.user);
-      window.setTimeout(() => loadProjects(), 0);
-    } else if (!authRequestInProgress && !currentUser) {
-      showPublicLanding();
-    }
-    authStateInitialized = true;
-  }).catch(error => console.error('Session restore failed:', error));
 });
 
 // ---------------- Authentication ----------------
@@ -217,17 +189,16 @@ async function handleAuthSubmit(event) {
       return;
     }
 
-    // Always verify the persisted session before switching to the account view.
-    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-    if (sessionError) throw sessionError;
-
-    const activeSession = authResult.data?.session || sessionData?.session;
+    // Use the session returned by the login request directly. A second
+    // getSession() call can race with the auth-state callback.
+    const activeSession = authResult.data?.session;
     if (!activeSession?.user) {
-      throw new Error('Login was not completed. Please check your email confirmation and try again.');
+      throw new Error('No active session was returned. Check whether email confirmation is required, then try again.');
     }
 
     currentUser = activeSession.user;
     showAuthenticatedApp(activeSession.user);
+    closeAuthScreen();
     await loadProjects();
   } catch (error) {
     // Keep the login dialog open so the user can read and correct the problem.
