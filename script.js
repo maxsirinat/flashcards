@@ -1,7 +1,9 @@
 // ---------------- Supabase ----------------
 const SUPABASE_URL = 'https://kcoxoyxsmhttdcskvgmx.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_f1ZJexdYYq7Bibi-X5D1MQ_hmCnCicm';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+// Initialize Supabase after the page loads so a delayed CDN script cannot
+// stop the rest of the interface and its click handlers from working.
+let supabaseClient = null;
 
 let authMode = 'login';
 let currentUser = null;
@@ -13,6 +15,15 @@ let studyTotal = 0;
 let studyFlipped = false;
 
 document.addEventListener('DOMContentLoaded', () => {
+  try {
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      throw new Error('Supabase library did not load. Please refresh the page or check your connection.');
+    }
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  } catch (error) {
+    console.error('Supabase initialization failed:', error);
+  }
+
   document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
   document.getElementById('close-auth-button').addEventListener('click', closeAuthScreen);
   document.getElementById('open-login-button').addEventListener('click', () => openAuthScreen('login'));
@@ -63,6 +74,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('study-wrong-button').addEventListener('click', () => answerStudyCard(false));
   document.getElementById('study-right-button').addEventListener('click', () => answerStudyCard(true));
   document.getElementById('exit-study-button').addEventListener('click', exitFlashcardStudy);
+
+  if (!supabaseClient) {
+    showAuthMessage('Unable to connect to the sign-in service. Please refresh the page and try again.', 'error');
+    return;
+  }
 
   // Supabase emits INITIAL_SESSION on startup. Use one auth-state listener
   // instead of racing it against a second getSession() call.
@@ -135,6 +151,10 @@ function toggleAuthMode() {
 
 async function handleAuthSubmit(event) {
   event.preventDefault();
+  if (!supabaseClient) {
+    showAuthMessage('Sign-in service is unavailable. Please refresh the page and try again.', 'error');
+    return;
+  }
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-password').value;
   const button = document.getElementById('auth-submit');
