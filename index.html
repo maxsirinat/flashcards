@@ -29,8 +29,8 @@
     <nav class="landing-nav">
         <a class="landing-brand" href="#" aria-label="My Flashcard Space"><span class="brand-mark">✦</span> My Flashcard Space</a>
         <div class="landing-nav-actions">
-            <button type="button" class="nav-login-button" id="open-login-button">Log in</button>
-            <button type="button" class="nav-signup-button" id="open-signup-button">Get Started</button>
+            <button type="button" class="nav-login-button" id="open-login-button" onclick="openAuthScreen('login')">Log in</button>
+            <button type="button" class="nav-signup-button" id="open-signup-button" onclick="openAuthScreen('signup')">Get Started</button>
         </div>
     </nav>
     <section class="landing-hero">
@@ -39,7 +39,7 @@
             <h1>Create flashcards<br><span>Your way</span></h1>
             <p class="hero-description">Collect vocabulary, organize it into projects, and review anytime in your own personal learning space.</p>
             <div class="hero-actions">
-                <button type="button" class="primary-button hero-primary" id="hero-start-button">Create Your First Project <span>→</span></button>
+                <button type="button" class="primary-button hero-primary" id="hero-start-button" onclick="openAuthScreen('signup')">Create Your First Project <span>→</span></button>
                 <span class="hero-note"><icon-placeholder>Free to use · Data kept separate for each account</icon-placeholder></span>
             </div>
         </div>
@@ -59,27 +59,6 @@
             <span class="alphabet-mascot mascot-c" aria-hidden="true">C</span>
             <span class="alphabet-mascot mascot-d" aria-hidden="true">D</span>
             <span class="alphabet-mascot mascot-extra mascot-e" aria-hidden="true">E</span>
-            <span class="alphabet-mascot mascot-extra mascot-f" aria-hidden="true">F</span>
-            <span class="alphabet-mascot mascot-extra mascot-g" aria-hidden="true">G</span>
-            <span class="alphabet-mascot mascot-extra mascot-h" aria-hidden="true">H</span>
-            <span class="alphabet-mascot mascot-extra mascot-i" aria-hidden="true">I</span>
-            <span class="alphabet-mascot mascot-extra mascot-j" aria-hidden="true">J</span>
-            <span class="alphabet-mascot mascot-extra mascot-k" aria-hidden="true">K</span>
-            <span class="alphabet-mascot mascot-extra mascot-l" aria-hidden="true">L</span>
-            <span class="alphabet-mascot mascot-extra mascot-m" aria-hidden="true">M</span>
-            <span class="alphabet-mascot mascot-extra mascot-n" aria-hidden="true">N</span>
-            <span class="alphabet-mascot mascot-extra mascot-o" aria-hidden="true">O</span>
-            <span class="alphabet-mascot mascot-extra mascot-p" aria-hidden="true">P</span>
-            <span class="alphabet-mascot mascot-extra mascot-q" aria-hidden="true">Q</span>
-            <span class="alphabet-mascot mascot-extra mascot-r" aria-hidden="true">R</span>
-            <span class="alphabet-mascot mascot-extra mascot-s" aria-hidden="true">S</span>
-            <span class="alphabet-mascot mascot-extra mascot-t" aria-hidden="true">T</span>
-            <span class="alphabet-mascot mascot-extra mascot-u" aria-hidden="true">U</span>
-            <span class="alphabet-mascot mascot-extra mascot-v" aria-hidden="true">V</span>
-            <span class="alphabet-mascot mascot-extra mascot-w" aria-hidden="true">W</span>
-            <span class="alphabet-mascot mascot-extra mascot-x" aria-hidden="true">X</span>
-            <span class="alphabet-mascot mascot-extra mascot-y" aria-hidden="true">Y</span>
-            <span class="alphabet-mascot mascot-extra mascot-z" aria-hidden="true">Z</span>
         </div>
     </section>
     <section class="landing-features">
