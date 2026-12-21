@@ -9,7 +9,7 @@
 <body>
 <section id="auth-screen" class="auth-screen" hidden>
     <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-        <button type="button" id="close-auth-button" class="auth-close-button" aria-label="Close dialog">×</button>
+        <button type="button" id="close-auth-button" class="auth-close-button" aria-label="Close dialog" onclick="document.getElementById('auth-screen').hidden=true; document.body.classList.remove('auth-open');">×</button>
         <div class="auth-logo">✦</div>
         <p class="auth-eyebrow">MY FLASHCARD SPACE</p>
         <h1 id="auth-title">Welcome</h1>
