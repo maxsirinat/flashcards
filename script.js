@@ -14,6 +14,7 @@ let studyQueue = [];
 let studyTotal = 0;
 let studyFlipped = false;
 let authRequestInProgress = false;
+let authStateInitialized = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
@@ -87,10 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Restore the signed-in account on page load. A visitor without a session
-  // stays on the public landing page; the login dialog opens only on a click.
+  // Keep the authenticated view stable if Supabase emits a delayed initial
+  // session event while a sign-in request is completing.
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
+      authStateInitialized = true;
       currentUser = session.user;
       showAuthenticatedApp(session.user);
       if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
@@ -99,13 +101,39 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+    if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+      authStateInitialized = true;
       currentUser = null;
       currentProject = null;
       projects = [];
       showPublicLanding();
+      return;
+    }
+
+    // An empty INITIAL_SESSION must not override an in-flight or just
+    // completed login. The explicit getSession check below handles startup.
+    if (event === 'INITIAL_SESSION' && !authRequestInProgress && !currentUser) {
+      authStateInitialized = true;
+      showPublicLanding();
     }
   });
+
+  // Explicitly restore an existing session instead of relying only on the
+  // timing of the INITIAL_SESSION callback.
+  supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error('Unable to restore authentication session:', error);
+      return;
+    }
+    if (data?.session?.user) {
+      currentUser = data.session.user;
+      showAuthenticatedApp(data.session.user);
+      window.setTimeout(() => loadProjects(), 0);
+    } else if (!authRequestInProgress && !currentUser) {
+      showPublicLanding();
+    }
+    authStateInitialized = true;
+  }).catch(error => console.error('Session restore failed:', error));
 });
 
 // ---------------- Authentication ----------------
