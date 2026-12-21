@@ -127,7 +127,7 @@ function updateAuthModeUI() {
   const isSignup = authMode === 'signup';
   document.getElementById('auth-title').textContent = isSignup ? 'Create an Account' : 'Welcome';
   document.getElementById('auth-description').textContent = isSignup
-    ? 'Sign upเพื่อสร้างคลังแฟลชการ์ดของคุณ'
+    ? 'Sign up to create your flashcard library.'
     : 'Log in to access your flashcard projects';
   document.getElementById('auth-submit').textContent = isSignup ? 'Sign up' : 'Log in';
   document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
@@ -155,14 +155,14 @@ async function handleAuthSubmit(event) {
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
       if (!data.session?.user) {
-        showAuthMessage('Sign upแล้ว แต่ยังไม่มีเซสชัน กรุณาตรวจสอบว่าได้Close Confirm email ใน Supabase แล้ว', 'error');
+        showAuthMessage('Account created, but no session was started. Please make sure Confirm email is disabled in Supabase.', 'error');
       } else {
-        showAuthMessage('Sign upสำเร็จ', 'success');
+        showAuthMessage('Account created successfully.', 'success');
       }
     } else {
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      showAuthMessage('Log inสำเร็จ', 'success');
+      showAuthMessage('Logged in successfully.', 'success');
     }
   } catch (error) {
     showAuthMessage(getFriendlyAuthError(error), 'error');
@@ -174,7 +174,7 @@ async function handleAuthSubmit(event) {
 
 async function handleLogout() {
   const { error } = await supabaseClient.auth.signOut();
-  if (error) alert('Log Outไม่สำเร็จ กรุณาลองอีกครั้ง');
+  if (error) alert('Unable to log out. Please try again.');
 }
 
 function showAuthMessage(message, type = '') {
@@ -185,10 +185,10 @@ function showAuthMessage(message, type = '') {
 
 function getFriendlyAuthError(error) {
   const message = (error?.message || '').toLowerCase();
-  if (message.includes('invalid login credentials')) return 'EmailหรือPasswordไม่ถูกต้อง';
-  if (message.includes('email not confirmed')) return 'บัญชีนี้ยังต้องยืนยันEmail กรุณาตรวจสอบ Confirm email ใน Supabase';
-  if (message.includes('user already registered')) return 'Emailนี้มีบัญชีอยู่แล้ว กรุณาLog in';
-  if (message.includes('password')) return 'Passwordไม่ผ่านเงื่อนไข กรุณาตรวจสอบอีกครั้ง';
+  if (message.includes('invalid login credentials')) return 'Invalid email or password.';
+  if (message.includes('email not confirmed')) return 'This account requires email confirmation. Check the Confirm email setting in Supabase.';
+  if (message.includes('user already registered')) return 'An account with this email already exists. Please log in.';
+  if (message.includes('password')) return 'Password does not meet the requirements. Please try again.';
   if (message.includes('rate limit')) return 'Too many attempts. Please wait a moment and try again.';
   return error?.message || 'Something went wrong. Please try again.';
 }
@@ -231,12 +231,12 @@ function renderProjects(items) {
     title.textContent = project.title;
 
     const description = document.createElement('p');
-    description.textContent = project.description || 'ยังไม่มีwordsอธิบาย';
+    description.textContent = project.description || 'ยังไม่มีDescription';
 
     const openButton = document.createElement('button');
     openButton.type = 'button';
     openButton.className = 'project-open-button';
-    openButton.textContent = 'เCloseโปรเจกต์ →';
+    openButton.textContent = 'Open Project →';
     openButton.addEventListener('click', () => openProject(project));
 
     card.append(icon, title, description, openButton);
@@ -278,7 +278,7 @@ async function createProject(event) {
   const button = document.getElementById('submit-project-button');
 
   if (!cleanTitle) {
-    setProjectModalMessage('กรุณากรอกProject Name', 'error');
+    setProjectModalMessage('Please enter a project name.', 'error');
     titleInput.focus();
     return;
   }
@@ -294,14 +294,14 @@ async function createProject(event) {
   });
 
   if (error) {
-    setProjectModalMessage('Create Projectไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    setProjectModalMessage('Failed to create project: ' + explainDatabaseError(error), 'error');
     button.disabled = false;
     button.textContent = 'Create Project';
     return;
   }
 
   closeProjectModal();
-  setMessage('projects-message', 'Create Projectเรียบร้อยแล้ว', 'success');
+  setMessage('projects-message', 'Project created successfully.', 'success');
   await loadProjects();
   button.disabled = false;
   button.textContent = 'Create Project';
@@ -317,7 +317,7 @@ async function openProject(project) {
   document.getElementById('projects-view').hidden = true;
   document.getElementById('project-detail-view').hidden = false;
   document.getElementById('current-project-title').textContent = project.title;
-  document.getElementById('current-project-description').textContent = project.description || 'พื้นที่เก็บwordsศัพท์ของคุณ';
+  document.getElementById('current-project-description').textContent = project.description || 'Your vocabulary space';
   resetFlashcardForm();
   await loadFlashcards();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -333,7 +333,7 @@ function showProjectsView() {
 
 async function deleteCurrentProject() {
   if (!currentProject) return;
-  const confirmed = confirm('ต้องการDelete Project "' + currentProject.title + '" และwordsศัพท์ทั้งหมดในโปรเจกต์นี้หรือไม่? การDeleteไม่สามารถย้อนกลับได้');
+  const confirmed = confirm('Delete the project "' + currentProject.title + '" and all vocabulary in it? This action cannot be undone.');
   if (!confirmed) return;
 
   const { error } = await supabaseClient
@@ -342,7 +342,7 @@ async function deleteCurrentProject() {
     .eq('id', currentProject.id);
 
   if (error) {
-    alert('Delete Projectไม่สำเร็จ: ' + explainDatabaseError(error));
+    alert('Failed to delete project: ' + explainDatabaseError(error));
     return;
   }
   currentProject = null;
@@ -354,7 +354,7 @@ async function deleteCurrentProject() {
 // ---------------- Flashcards ----------------
 async function loadFlashcards() {
   if (!currentProject) return;
-  setMessage('flashcard-message', 'Processing โหลดwordsศัพท์...');
+  setMessage('flashcard-message', 'Loading vocabulary...');
   const { data, error } = await supabaseClient
     .from('flashcards')
     .select('id, word, translation, created_at')
@@ -363,7 +363,7 @@ async function loadFlashcards() {
 
   if (error) {
     renderFlashcards([]);
-    setMessage('flashcard-message', 'โหลดwordsศัพท์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    setMessage('flashcard-message', 'Failed to load vocabulary: ' + explainDatabaseError(error), 'error');
     return;
   }
 
@@ -387,7 +387,7 @@ function renderFlashcards(cards) {
     const word = document.createElement('h4');
     word.textContent = cardData.word;
     const translation = document.createElement('p');
-    translation.textContent = cardData.translation || 'ยังไม่ได้ใส่wordsแปล';
+    translation.textContent = cardData.translation || 'No translation added';
     content.append(word, translation);
 
     const actions = document.createElement('div');
@@ -416,7 +416,7 @@ async function saveFlashcard(event) {
   const rawWords = document.getElementById('word-input').value.trim();
   const translation = document.getElementById('translation-input').value.trim();
   if (!rawWords) {
-    setMessage('flashcard-message', 'กรุณากรอกEnglish Words', 'error');
+    setMessage('flashcard-message', 'Please enter an English word.', 'error');
     return;
   }
 
@@ -424,29 +424,29 @@ async function saveFlashcard(event) {
   // naturally separate words; apostrophes and hyphens inside words are kept.
   const words = rawWords.match(/[A-Za-z]+(?:['’\\-][A-Za-z]+)*/g) || [];
   if (!words.length) {
-    setMessage('flashcard-message', 'ไม่พบEnglish Words กรุณาตรวจสอบข้อความอีกครั้ง', 'error');
+    setMessage('flashcard-message', 'No valid English words found. Please check your input.', 'error');
     return;
   }
 
   const wasEditing = Boolean(editingCardId);
   if (wasEditing && words.length > 1) {
-    setMessage('flashcard-message', 'การEditรองรับครั้งละ 1 words กรุณาใส่wordsเดียว', 'error');
+    setMessage('flashcard-message', 'You can edit only one word at a time. Please enter a single word.', 'error');
     return;
   }
   if (!wasEditing && words.length > 1 && translation) {
-    setMessage('flashcard-message', 'หากเพิ่มหลายwords กรุณาเว้นช่องwordsแปลไว้ ระบบจะแปลแยกให้แต่ละwords', 'error');
+    setMessage('flashcard-message', 'When adding multiple words, leave the translation field empty so each word can be translated separately.', 'error');
     return;
   }
 
   const button = document.getElementById('save-card-button');
   button.disabled = true;
-  button.textContent = words.length > 1 ? 'Processing แปลและเพิ่มwordsศัพท์...' : (wasEditing ? 'Saving...' : 'Adding...');
+  button.textContent = words.length > 1 ? 'Translating and adding vocabulary...' : (wasEditing ? 'Saving...' : 'Adding...');
 
   try {
     if (wasEditing) {
       let finalTranslation = translation;
       if (!finalTranslation) {
-        setMessage('flashcard-message', 'Processing แปลwordsศัพท์เป็นภาษาไทย...');
+        setMessage('flashcard-message', 'Translating vocabulary...');
         finalTranslation = await translateEnglishToThai(words[0]);
       }
       const result = await supabaseClient.from('flashcards')
@@ -462,8 +462,8 @@ async function saveFlashcard(event) {
         let wordTranslation = translation;
         if (words.length > 1 || !wordTranslation) {
           setMessage('flashcard-message', words.length > 1
-            ? 'Processing แปลwordsที่ ' + (index + 1) + ' of ' + words.length + ': ' + word
-            : 'Processing แปลwordsศัพท์เป็นภาษาไทย...');
+            ? 'Translating word ' + (index + 1) + ' of ' + words.length + ': ' + word
+            : 'Translating vocabulary...');
           wordTranslation = await translateEnglishToThai(word);
         }
 
@@ -479,21 +479,21 @@ async function saveFlashcard(event) {
 
     resetFlashcardForm();
     setMessage('flashcard-message', wasEditing
-      ? 'Editwordsศัพท์แล้ว'
+      ? 'Vocabulary updated.'
       : 'Saved ' + words.length + ' flashcards successfully.', 'success');
     await loadFlashcards();
   } catch (error) {
     setMessage('flashcard-message', 'Failed to save: ' + explainDatabaseError(error), 'error');
   } finally {
     button.disabled = false;
-    button.textContent = editingCardId ? 'บันทึกการEdit' : 'Save Vocabulary';
+    button.textContent = editingCardId ? 'Save Changes' : 'Save Vocabulary';
   }
 }
 function startEditCard(cardData) {
   editingCardId = cardData.id;
   document.getElementById('word-input').value = cardData.word;
   document.getElementById('translation-input').value = cardData.translation || '';
-  document.getElementById('save-card-button').textContent = 'บันทึกการEdit';
+  document.getElementById('save-card-button').textContent = 'Save Changes';
   document.getElementById('cancel-edit-button').hidden = false;
   document.getElementById('word-input').focus();
   document.querySelector('.add-card-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -509,18 +509,18 @@ function resetFlashcardForm() {
 }
 
 async function deleteFlashcard(cardData) {
-  if (!confirm('ต้องการDeletewordsศัพท์ "' + cardData.word + '"?')) return;
+  if (!confirm('Delete the word "' + cardData.word + '"?')) return;
   const { error } = await supabaseClient.from('flashcards')
     .delete()
     .eq('id', cardData.id)
     .eq('project_id', currentProject.id);
   if (error) {
-    setMessage('flashcard-message', 'Deletewordsศัพท์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    setMessage('flashcard-message', 'Failed to delete word: ' + explainDatabaseError(error), 'error');
     return;
   }
   if (editingCardId === cardData.id) resetFlashcardForm();
   await loadFlashcards();
-  setMessage('flashcard-message', 'Deletewordsศัพท์แล้ว', 'success');
+  setMessage('flashcard-message', 'Word deleted.', 'success');
 }
 
 // ---------------- Image OCR vocabulary import ----------------
@@ -578,10 +578,10 @@ async function scanVocabularyImage() {
       }
     });
     const parsed = extractEnglishVocabulary(result.data.text || '');
-    if (!parsed.words.length) throw new Error('ไม่พบEnglish Wordsในรูป ลองใช้รูปที่ชัดขึ้น');
+    if (!parsed.words.length) throw new Error('No English words found in the image. Try a clearer image.');
     document.getElementById('scanned-words-input').value = parsed.words.join('\n');
     review.hidden = false;
-    setScanStatus('พบEnglish Words ' + parsed.words.length + ' words · ข้ามข้อความภาษาไทย ตัวเลข และสัญลักษณ์แล้ว กรุณาตรวจสอบก่อนบันทึก');
+    setScanStatus('Found ' + parsed.words.length + ' English words. Thai text, numbers, and symbols were skipped. Please review before saving.');
     review.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     setScanStatus(error.message || 'Image scan failed.', true);
@@ -594,7 +594,7 @@ async function saveScannedVocabulary() {
   const input = document.getElementById('scanned-words-input');
   const words = extractEnglishVocabulary(input.value).words;
   if (!words.length) {
-    setScanStatus('ไม่พบEnglish Words กรุณาใส่English Wordsอย่างน้อย 1 words', true);
+    setScanStatus('ไม่Found กรุณาใส่English Wordsอย่างน้อย 1 words', true);
     return;
   }
   const button = document.getElementById('save-scanned-words-button');
@@ -604,7 +604,7 @@ async function saveScannedVocabulary() {
   try {
     for (let i = 0; i < words.length; i++) {
       const word = words[i];
-      setScanStatus('Processing แปลและบันทึก ' + (i + 1) + ' / ' + words.length + ': ' + word);
+      setScanStatus('Translating and saving ' + (i + 1) + ' / ' + words.length + ': ' + word);
       try {
         const translation = await translateEnglishToThai(word);
         const { error } = await supabaseClient.from('flashcards').insert({
@@ -621,9 +621,9 @@ async function saveScannedVocabulary() {
     }
     await loadFlashcards();
     if (failed.length) {
-      setScanStatus('Saved ' + saved + ' words แต่ไม่สำเร็จ ' + failed.length + ' words: ' + failed.join(', '), true);
+      setScanStatus('Saved ' + saved + ' words, but failed to save ' + failed.length + ' words: ' + failed.join(', '), true);
     } else {
-      setScanStatus('Save Vocabularyสำเร็จ ' + saved + ' words · ระบบข้ามภาษาไทย ตัวเลข และสัญลักษณ์แล้ว');
+      setScanStatus('Successfully saved ' + saved + ' words. Thai text, numbers, and symbols were skipped.');
       input.value = '';
       document.getElementById('scan-review-area').hidden = true;
       document.getElementById('vocabulary-image-input').value = '';
@@ -688,7 +688,7 @@ function handlePdfSelected(event) {
   info.textContent = 'Selected file: ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(1) + ' MB)';
   info.hidden = false;
   button.disabled = false;
-  setPdfScanStatus('เลือกไฟล์แล้ว พร้อมอ่านwordsศัพท์');
+  setPdfScanStatus('File selected. Ready to extract vocabulary.');
 }
 
 async function scanVocabularyPdf() {
@@ -699,10 +699,10 @@ async function scanVocabularyPdf() {
   review.hidden = true;
   try {
     if (!window.pdfjsLib) throw new Error('Unable to load the PDF reader. Please refresh the page.');
-    if (!window.Tesseract) throw new Error('โหลดระบบอ่านข้อความไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ');
+    if (!window.Tesseract) throw new Error('Unable to load the text recognition system. Please refresh the page.');
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-    setPdfScanStatus('Processing เCloseไฟล์ PDF...');
+    setPdfScanStatus('Opening PDF...');
     const buffer = await selectedVocabularyPdf.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
     if (pdf.numPages > 15) {
@@ -719,7 +719,7 @@ async function scanVocabularyPdf() {
     const allText = [];
     try {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-        setPdfScanStatus('Processing อ่านหน้า ' + pageNumber + ' / ' + pdf.numPages + '...');
+        setPdfScanStatus('Reading page ' + pageNumber + ' / ' + pdf.numPages + '...');
         const page = await pdf.getPage(pageNumber);
         const viewport = page.getViewport({ scale: 2.5 });
         const canvas = document.createElement('canvas');
@@ -737,10 +737,10 @@ async function scanVocabularyPdf() {
       await worker.terminate();
     }
     const parsed = extractEnglishVocabulary(allText.join('\n'));
-    if (!parsed.words.length) throw new Error('ไม่พบEnglish Wordsใน PDF ลองใช้ไฟล์ที่คมชัดขึ้น');
+    if (!parsed.words.length) throw new Error('No English words found in the PDF. Try a clearer file.');
     document.getElementById('scanned-words-input').value = parsed.words.join('\n');
     review.hidden = false;
-    setPdfScanStatus('Finished reading ' + pdf.numPages + ' หน้า · พบEnglish Words ' + parsed.words.length + ' words · ข้ามข้อความภาษาไทย ตัวเลข และสัญลักษณ์แล้ว กรุณาตรวจสอบก่อนบันทึก');
+    setPdfScanStatus('Finished reading ' + pdf.numPages + ' หน้า · Found ' + parsed.words.length + ' English words. Thai text, numbers, and symbols were skipped. Please review before saving.');
     review.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     setPdfScanStatus(error.message || 'Failed to read PDF.', true);
@@ -757,7 +757,7 @@ function setPdfScanStatus(message, isError = false) {
 // ---------------- Translation ----------------
 async function translateEnglishToThai(word) {
   const cleanWord = word.trim();
-  if (!cleanWord) throw new Error('ไม่มีwordsศัพท์ให้แปล');
+  if (!cleanWord) throw new Error('No word to translate.');
 
   // ลอง MyMemory ก่อน แล้วใช้ Google Translate endpoint เป็นตัวสำรอง
   const providers = [
@@ -798,7 +798,7 @@ async function translateEnglishToThai(word) {
       lastError = error;
     }
   }
-  throw new Error('แปลwordsว่า "' + cleanWord + '" ไม่สำเร็จในขณะนี้ กรุณากรอกwordsแปลเองแล้วลองอีกครั้ง');
+  throw new Error('Unable to translate "' + cleanWord + '" right now. Please enter a translation manually and try again.');
 }
 
 // ---------------- Flashcard Study ----------------
@@ -821,8 +821,8 @@ async function startFlashcardStudy() {
   }
 
   button.disabled = true;
-  button.textContent = 'Processing เตรียม Flash card...';
-  status.textContent = 'Processing โหลดwordsศัพท์ในโปรเจกต์';
+  button.textContent = 'Preparing flashcards...';
+  status.textContent = 'Loading project vocabulary';
   status.classList.remove('error');
 
   try {
@@ -833,7 +833,7 @@ async function startFlashcardStudy() {
 
     if (error) throw error;
     if (!data?.length) {
-      status.textContent = 'โปรเจกต์นี้ยังไม่มีwordsศัพท์ กรุณาเพิ่มwordsศัพท์ก่อน';
+      status.textContent = 'โปรเจกต์นี้No vocabulary yet กรุณาเพิ่มwordsศัพท์ก่อน';
       status.classList.add('error');
       return;
     }
@@ -842,7 +842,7 @@ async function startFlashcardStudy() {
     const missingTranslations = data.filter(card => !card.translation?.trim());
     for (let i = 0; i < missingTranslations.length; i++) {
       const card = missingTranslations[i];
-      status.textContent = 'Processing แปลwordsศัพท์ที่ยังไม่มีwordsแปล ' + (i + 1) + ' / ' + missingTranslations.length;
+      status.textContent = 'Translating missing vocabulary ' + (i + 1) + ' / ' + missingTranslations.length;
       const translation = await translateEnglishToThai(card.word);
       const { error: updateError } = await supabaseClient
         .from('flashcards')
@@ -888,7 +888,7 @@ function renderStudyCard() {
   document.getElementById('study-card-word').textContent = card.word;
   document.getElementById('study-card-hint').textContent = 'Tap the card to reveal the meaning';
   document.getElementById('study-progress').textContent = (studyTotal - studyQueue.length + 1) + ' / ' + studyTotal;
-  document.getElementById('study-remaining').textContent = '' + studyQueue.length + ' wordsในรอบนี้';
+  document.getElementById('study-remaining').textContent = '' + studyQueue.length + ' cards remaining in this round';
   document.getElementById('study-progress-fill').style.width =
     ((studyTotal - studyQueue.length) / studyTotal * 100) + '%';
   actions.hidden = true;
@@ -901,7 +901,7 @@ function flipStudyCard() {
   studyFlipped = !studyFlipped;
   document.getElementById('study-card-label').textContent = studyFlipped ? 'MEANING' : 'WORD';
   document.getElementById('study-card-word').textContent = studyFlipped ? card.translation : card.word;
-  document.getElementById('study-card-hint').textContent = studyFlipped ? 'เลือกว่าคุณจำwordsนี้ได้หรือไม่' : 'Tap the card to reveal the meaning';
+  document.getElementById('study-card-hint').textContent = studyFlipped ? 'Choose whether you know this word' : 'Tap the card to reveal the meaning';
   document.getElementById('study-actions').hidden = !studyFlipped;
   document.getElementById('study-card').classList.toggle('is-flipped', studyFlipped);
 }
@@ -916,9 +916,9 @@ function answerStudyCard(knewIt) {
 function showStudyCompletion() {
   document.getElementById('study-card-label').textContent = 'COMPLETED';
   document.getElementById('study-card-word').textContent = 'Great job!';
-  document.getElementById('study-card-hint').textContent = 'ทบทวนครบทุกwordsแล้ว';
+  document.getElementById('study-card-hint').textContent = 'You have reviewed every word.';
   document.getElementById('study-progress').textContent = studyTotal + ' / ' + studyTotal;
-  document.getElementById('study-remaining').textContent = 'คุณจำVocabulary in This Projectได้ครบแล้ว';
+  document.getElementById('study-remaining').textContent = 'You know all the vocabulary in this project!';
   document.getElementById('study-progress-fill').style.width = '100%';
   document.getElementById('study-actions').hidden = true;
   const card = document.getElementById('study-card');
