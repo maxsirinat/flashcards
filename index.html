@@ -29,8 +29,8 @@
     <nav class="landing-nav">
         <a class="landing-brand" href="#" aria-label="My Flashcard Space"><span class="brand-mark">✦</span> My Flashcard Space</a>
         <div class="landing-nav-actions">
-            <button type="button" class="nav-login-button" id="open-login-button" onclick="openAuthScreen('login')">Log in</button>
-            <button type="button" class="nav-signup-button" id="open-signup-button" onclick="openAuthScreen('signup')">Get Started</button>
+            <button type="button" class="nav-login-button" id="open-login-button" onclick="document.getElementById('auth-screen').hidden=false; document.body.classList.add('auth-open');">Log in</button>
+            <button type="button" class="nav-signup-button" id="open-signup-button" onclick="document.getElementById('auth-screen').hidden=false; document.body.classList.add('auth-open'); if (typeof openAuthScreen === 'function') openAuthScreen('signup');">Get Started</button>
         </div>
     </nav>
     <section class="landing-hero">
@@ -39,7 +39,7 @@
             <h1>Create flashcards<br><span>Your way</span></h1>
             <p class="hero-description">Collect vocabulary, organize it into projects, and review anytime in your own personal learning space.</p>
             <div class="hero-actions">
-                <button type="button" class="primary-button hero-primary" id="hero-start-button" onclick="openAuthScreen('signup')">Create Your First Project <span>→</span></button>
+                <button type="button" class="primary-button hero-primary" id="hero-start-button" onclick="document.getElementById('auth-screen').hidden=false; document.body.classList.add('auth-open'); if (typeof openAuthScreen === 'function') openAuthScreen('signup');">Create Your First Project <span>→</span></button>
                 <span class="hero-note"><icon-placeholder>Free to use · Data kept separate for each account</icon-placeholder></span>
             </div>
         </div>
