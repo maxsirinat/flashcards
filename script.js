@@ -163,18 +163,32 @@ async function handleAuthSubmit(event) {
   showAuthMessage('');
 
   try {
-    if (authMode === 'signup') {
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) throw error;
-      if (!data.session?.user) {
-        showAuthMessage('Your account was created. Please confirm your email, then log in.', 'success');
-      } else {
-        showAuthMessage('Account created successfully. Welcome!', 'success');
-      }
+    const authResult = authMode === 'signup'
+      ? await supabaseClient.auth.signUp({ email, password })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
+    if (authResult.error) throw authResult.error;
+
+    const session = authResult.data?.session || null;
+    if (authMode === 'signup' && !session) {
+      showAuthMessage('Account created. Check your email if confirmation is required, then log in.', 'success');
+      return;
+    }
+
+    if (session?.user) {
+      currentUser = session.user;
+      showAuthenticatedApp(session.user);
+      await loadProjects();
+      return;
+    }
+
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (sessionData?.session?.user) {
+      currentUser = sessionData.session.user;
+      showAuthenticatedApp(sessionData.session.user);
+      await loadProjects();
     } else {
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      showAuthMessage('Logged in successfully.', 'success');
+      throw new Error('No active login session was created. Please try again.');
     }
   } catch (error) {
     showAuthMessage(getFriendlyAuthError(error), 'error');
