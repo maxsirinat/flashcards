@@ -64,30 +64,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('study-right-button').addEventListener('click', () => answerStudyCard(true));
   document.getElementById('exit-study-button').addEventListener('click', exitFlashcardStudy);
 
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
+  // Supabase emits INITIAL_SESSION on startup. Use one auth-state listener
+  // instead of racing it against a second getSession() call.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
+      const userChanged = currentUser?.id !== session.user.id;
       currentUser = session.user;
       showAuthenticatedApp(session.user);
-      setTimeout(loadProjects, 0);
+      if (userChanged || event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+        window.setTimeout(() => loadProjects(), 0);
+      }
     } else {
       currentUser = null;
       currentProject = null;
-      showAuthScreen();
-    }
-  });
-
-  supabaseClient.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      showAuthScreen();
-      showAuthMessage('Unable to check login status. Please try again.', 'error');
-      return;
-    }
-    if (data.session?.user) {
-      currentUser = data.session.user;
-      showAuthenticatedApp(data.session.user);
-      loadProjects();
-    } else {
-      showAuthScreen();
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+        showAuthScreen();
+      }
     }
   });
 });
@@ -155,9 +147,9 @@ async function handleAuthSubmit(event) {
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
       if (!data.session?.user) {
-        showAuthMessage('Account created, but no session was started. Please make sure Confirm email is disabled in Supabase.', 'error');
+        showAuthMessage('Your account was created. Please confirm your email, then log in.', 'success');
       } else {
-        showAuthMessage('Account created successfully.', 'success');
+        showAuthMessage('Account created successfully. Welcome!', 'success');
       }
     } else {
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
