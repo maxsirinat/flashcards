@@ -61,12 +61,12 @@
         <div class="feature-grid">
             <article class="feature-card"><span class="feature-icon">▤</span><h3>Organize into Projects</h3><p>Group vocabulary by subject, topic, or learning goal.</p></article>
             <article class="feature-card"><span class="feature-icon">✎</span><h3>Easy Vocabulary Entry</h3><p>Enter words and add your own translations whenever you like.</p></article>
-            <article class="feature-card"><span class="feature-icon">♧</span><h3>Your Personal Space</h3><p>Log inเพื่อเก็บข้อมูลและกลับมาใช้งานได้ทุกที่</p></article>
+            <article class="feature-card"><span class="feature-icon">♧</span><h3>Your Personal Space</h3><p>Log in to save your data and access it from anywhere.</p></article>
         </div>
     </section>
     <section class="landing-preview">
         <div><p class="dashboard-eyebrow">YOUR WORKSPACE</p><h2>Organize Your Learning</h2><p>Create projects and keep all your vocabulary in one place.</p></div>
-        <div class="preview-project"><span class="project-card-icon">▤</span><strong>My English Words</strong><span>Project example</span><button type="button" id="preview-project-button">Log inเพื่อCreate Project →</button></div>
+        <div class="preview-project"><span class="project-card-icon">▤</span><strong>My English Words</strong><span>Project example</span><button type="button" id="preview-project-button">Log in to create a project →</button></div>
     </section>
     <footer class="landing-footer">My Flashcard Space · Your words, your way.</footer>
 </main>
@@ -74,7 +74,7 @@
 
 <main class="container" id="app-container" style="display:none;">
     <div class="account-bar">
-        <span>Log inแล้ว: <strong id="user-email"></strong></span>
+        <span>Logged in as: <strong id="user-email"></strong></span>
         <div class="account-actions">
             <button type="button" id="home-button" class="secondary-button">← Back to Home</button>
             <button type="button" id="logout-button" class="logout-button">Log Out</button>
@@ -84,7 +84,7 @@
     <header class="dashboard-header" id="dashboard-header">
         <p class="dashboard-eyebrow">MY WORKSPACE</p>
         <h1>My Flashcard Projects</h1>
-        <p class="subtitle">Create Projectและเก็บwordsศัพท์Your way</p>
+        <p class="subtitle">Create projects and organize vocabulary your way.</p>
     </header>
 
     <section id="projects-view" class="workspace-section">
@@ -100,7 +100,7 @@
         <div id="projects-empty" class="empty-state">
             <div class="empty-state-icon">✦</div>
             <h3>No projects yet</h3>
-            <p>เริ่มต้นด้วยการCreate Projectแรกของคุณ</p>
+            <p>Create your first project to get started.</p>
         </div>
     </section>
 
@@ -186,7 +186,7 @@
                 <label for="scanned-words-input">Review and Edit Recognized Text <small>One word or line per entry</small></label>
                 <textarea id="scanned-words-input" rows="7" placeholder="Recognized words will appear here..."></textarea>
                 <p class="scan-review-note">Please check the recognized words before saving, especially handwriting that is joined or unclear.</p>
-                <button type="button" class="primary-button" id="save-scanned-words-button">Save Vocabularyทั้งหมด</button>
+                <button type="button" class="primary-button" id="save-scanned-words-button">Save All Words</button>
             </div>
         </section>
 
@@ -217,8 +217,8 @@
         </div>
         <div id="flashcards-list" class="flashcards-list"></div>
         <div id="flashcards-empty" class="empty-state compact-empty">
-            <h3>ยังไม่มีwordsศัพท์</h3>
-            <p>เพิ่มwordsศัพท์wordsแรกจากแบบฟอร์มด้านบน</p>
+            <h3>No vocabulary yet</h3>
+            <p>Add your first word using the form above.</p>
         </div>
         </div>
     </section>
@@ -230,15 +230,15 @@
         <button type="button" class="modal-close-button" id="close-project-modal" aria-label="Close">×</button>
         <div class="modal-icon">✦</div>
         <p class="modal-eyebrow">NEW WORKSPACE</p>
-        <h2 id="project-modal-title">Create Projectใหม่</h2>
-        <p class="modal-description">เริ่มจัดระเบียบwordsศัพท์ของคุณด้วยโปรเจกต์ใหม่</p>
+        <h2 id="project-modal-title">Create a New Project</h2>
+        <p class="modal-description">Start organizing your vocabulary with a new project.</p>
         <form id="project-form">
             <div class="modal-field">
                 <label for="project-name-input">Project Name <span>*</span></label>
-                <input id="project-name-input" type="text" maxlength="80" placeholder="เช่น English Vocabulary" required>
+                <input id="project-name-input" type="text" maxlength="80" placeholder="e.g. English Vocabulary" required>
             </div>
             <div class="modal-field">
-                <label for="project-description-input">wordsอธิบาย <small>(Optional)</small></label>
+                <label for="project-description-input">Description <small>(Optional)</small></label>
                 <textarea id="project-description-input" rows="3" maxlength="250" placeholder="Add a short description of this project."></textarea>
             </div>
             <p id="project-modal-message" class="modal-message" role="status"></p>
