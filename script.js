@@ -147,7 +147,7 @@ async function handleAuthSubmit(event) {
   const password = document.getElementById('auth-password').value;
   const button = document.getElementById('auth-submit');
   button.disabled = true;
-  button.textContent = authMode === 'signup' ? 'Processing Sign up...' : 'Processing Log in...';
+  button.textContent = authMode === 'signup' ? 'Creating account...' : 'Logging in...';
   showAuthMessage('');
 
   try {
@@ -573,7 +573,7 @@ async function scanVocabularyImage() {
         if (info.status === 'recognizing text') {
           setScanStatus('Recognizing English and Thai text: ' + Math.round((info.progress || 0) * 100) + '%');
         } else if (info.status) {
-          setScanStatus('Processing ' + info.status + '...');
+          setScanStatus(info.status.charAt(0).toUpperCase() + info.status.slice(1) + '...');
         }
       }
     });
