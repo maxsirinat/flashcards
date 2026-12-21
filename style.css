@@ -1849,3 +1849,10 @@ body { background:#f2f9ff; color:var(--text); }
 @media(prefers-reduced-motion:reduce) {
   .feature-card,.alphabet-mascot {animation:none;transition:none;}
 }
+
+/* Reliable touch targets for login/signup modal triggers */
+.landing-nav,.landing-nav-actions,.hero-actions {position:relative;z-index:20;pointer-events:auto;}
+.landing-nav-actions button,.hero-actions button {position:relative;z-index:21;pointer-events:auto;touch-action:manipulation;}
+.alphabet-mascot {pointer-events:none !important;}
+.auth-screen {z-index:99999;pointer-events:auto;}
+.auth-card {pointer-events:auto;}
