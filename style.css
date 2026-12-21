@@ -1524,3 +1524,62 @@ body { background: var(--bg); }
 .auth-close-button:hover,
 .modal-close-button:hover { background: #E1EBF2; }
 .empty-state { border-color: #D8E4EC; background: rgba(255,255,255,.72); }
+
+/* Original Alphabet mascots — playful letter characters */
+.hero-visual { isolation:isolate; }
+.alphabet-mascot {
+  position:absolute;
+  z-index:3;
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:82px;
+  border-radius:23px 23px 19px 19px;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  font-size:3.25rem;
+  line-height:1;
+  font-weight:950;
+  color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,.08);
+  box-shadow:inset 0 -8px 0 rgba(0,0,0,.10), 0 12px 22px rgba(26,75,112,.16);
+  transform:rotate(-9deg);
+  animation: alphabet-float 4.5s ease-in-out infinite;
+  pointer-events:none;
+}
+.alphabet-mascot::before {
+  content:"";
+  position:absolute;
+  width:9px;height:11px;
+  left:25px;top:29px;
+  border-radius:50%;
+  background:#17324d;
+  box-shadow:19px 0 0 #17324d;
+}
+.alphabet-mascot::after {
+  content:"";
+  position:absolute;
+  width:13px;height:7px;
+  left:32px;top:46px;
+  border-bottom:3px solid #17324d;
+  border-radius:0 0 12px 12px;
+}
+.mascot-a { right:7%; top:1%; background:linear-gradient(145deg,#ff8b75,#ed4f57); }
+.mascot-b { right:-2%; top:47%; background:linear-gradient(145deg,#ffd66b,#f4a928); transform:rotate(9deg); animation-delay:-1.2s; }
+.mascot-c { left:1%; bottom:5%; background:linear-gradient(145deg,#62c9ee,#218bd0); transform:rotate(-13deg); animation-delay:-2.1s; }
+.mascot-d { left:-3%; top:23%; width:60px;height:66px;font-size:2.55rem;border-radius:18px;background:linear-gradient(145deg,#a9df75,#65b84e); transform:rotate(12deg); animation-delay:-.7s; }
+.mascot-d::before { left:19px;top:23px;width:7px;height:9px;box-shadow:15px 0 0 #17324d; }
+.mascot-d::after { left:25px;top:37px;width:11px; }
+@keyframes alphabet-float {
+  0%,100% { translate:0 0; }
+  50% { translate:0 -12px; }
+}
+@media(max-width:760px) {
+  .alphabet-mascot { width:60px;height:66px;font-size:2.55rem; }
+  .mascot-a { right:9%;top:0; }
+  .mascot-b { right:-1%;top:49%; }
+  .mascot-c { left:2%;bottom:0; }
+  .mascot-d { left:-2%;top:18%;width:49px;height:54px;font-size:2.1rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .alphabet-mascot { animation:none; }
+}
