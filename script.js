@@ -231,7 +231,7 @@ function renderProjects(items) {
     title.textContent = project.title;
 
     const description = document.createElement('p');
-    description.textContent = project.description || 'ยังไม่มีDescription';
+    description.textContent = project.description || 'No description';
 
     const openButton = document.createElement('button');
     openButton.type = 'button';
@@ -594,7 +594,7 @@ async function saveScannedVocabulary() {
   const input = document.getElementById('scanned-words-input');
   const words = extractEnglishVocabulary(input.value).words;
   if (!words.length) {
-    setScanStatus('ไม่Found กรุณาใส่English Wordsอย่างน้อย 1 words', true);
+    setScanStatus('No English words found. Please enter at least one English word.', true);
     return;
   }
   const button = document.getElementById('save-scanned-words-button');
@@ -706,7 +706,7 @@ async function scanVocabularyPdf() {
     const buffer = await selectedVocabularyPdf.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
     if (pdf.numPages > 15) {
-      throw new Error('ไฟล์นี้มี ' + pdf.numPages + ' pages. A maximum of 15 pages is supported at a time. Please split the file first.');
+      throw new Error('This PDF has ' + pdf.numPages + ' pages. A maximum of 15 pages is supported at a time. Please split the file first.');
     }
     setPdfScanStatus('Preparing English and Thai text recognition...');
     const worker = await Tesseract.createWorker('eng+tha', 1, {
@@ -740,7 +740,7 @@ async function scanVocabularyPdf() {
     if (!parsed.words.length) throw new Error('No English words found in the PDF. Try a clearer file.');
     document.getElementById('scanned-words-input').value = parsed.words.join('\n');
     review.hidden = false;
-    setPdfScanStatus('Finished reading ' + pdf.numPages + ' หน้า · Found ' + parsed.words.length + ' English words. Thai text, numbers, and symbols were skipped. Please review before saving.');
+    setPdfScanStatus('Finished reading ' + pdf.numPages + ' pages · Found ' + parsed.words.length + ' English words. Thai text, numbers, and symbols were skipped. Please review before saving.');
     review.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     setPdfScanStatus(error.message || 'Failed to read PDF.', true);
@@ -759,7 +759,7 @@ async function translateEnglishToThai(word) {
   const cleanWord = word.trim();
   if (!cleanWord) throw new Error('No word to translate.');
 
-  // ลอง MyMemory ก่อน แล้วใช้ Google Translate endpoint เป็นตัวสำรอง
+  // Try MyMemory first, then use the Google Translate endpoint as a fallback.
   const providers = [
     async () => {
       const url = 'https://api.mymemory.translated.net/get?q=' +
@@ -833,12 +833,12 @@ async function startFlashcardStudy() {
 
     if (error) throw error;
     if (!data?.length) {
-      status.textContent = 'โปรเจกต์นี้No vocabulary yet กรุณาเพิ่มwordsศัพท์ก่อน';
+      status.textContent = 'This project has no vocabulary yet. Please add some words first.';
       status.classList.add('error');
       return;
     }
 
-    // เติมwordsแปลให้อัตโนมัติสำหรับwordsศัพท์เก่าที่เคยบันทึกไว้โดยไม่มีwordsแปล
+    // Automatically add translations for older vocabulary entries saved without a translation.
     const missingTranslations = data.filter(card => !card.translation?.trim());
     for (let i = 0; i < missingTranslations.length; i++) {
       const card = missingTranslations[i];
