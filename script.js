@@ -31,7 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Supabase initialization failed:', error);
   }
 
-  document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+  const authForm = document.getElementById('auth-form');
+  authForm.addEventListener('submit', handleAuthSubmit);
+  // Handle the visible button directly as well as Enter-key form submission.
+  document.getElementById('auth-submit').addEventListener('click', handleAuthSubmit);
   document.getElementById('close-auth-button').addEventListener('click', closeAuthScreen);
   document.getElementById('open-login-button').addEventListener('click', () => openAuthScreen('login'));
   document.getElementById('open-signup-button').addEventListener('click', () => openAuthScreen('signup'));
@@ -173,15 +176,38 @@ async function handleAuthSubmit(event) {
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-password').value;
   const button = document.getElementById('auth-submit');
+
+  if (!email || !password) {
+    showAuthMessage('Please enter both your email and password.', 'error');
+    return;
+  }
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    showAuthMessage('Please enter a valid email address.', 'error');
+    document.getElementById('auth-email').focus();
+    return;
+  }
+  if (submittedMode === 'signup' && password.length < 6) {
+    showAuthMessage('Password must be at least 6 characters long.', 'error');
+    document.getElementById('auth-password').focus();
+    return;
+  }
+
   authRequestInProgress = true;
   button.disabled = true;
   button.textContent = submittedMode === 'signup' ? 'Creating account...' : 'Logging in...';
-  showAuthMessage('');
+  showAuthMessage(submittedMode === 'signup' ? 'Creating your account...' : 'Checking your login details...');
 
   try {
-    const authResult = submittedMode === 'signup'
-      ? await supabaseClient.auth.signUp({ email, password })
-      : await supabaseClient.auth.signInWithPassword({ email, password });
+    let timeoutId;
+    const authRequest = submittedMode === 'signup'
+      ? supabaseClient.auth.signUp({ email, password })
+      : supabaseClient.auth.signInWithPassword({ email, password });
+    const authResult = await Promise.race([
+      authRequest,
+      new Promise((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error('The sign-in request timed out. Please check your internet connection and try again.')), 15000);
+      })
+    ]).finally(() => window.clearTimeout(timeoutId));
     if (authResult.error) throw authResult.error;
 
     if (submittedMode === 'signup' && !authResult.data?.session) {
