@@ -40,7 +40,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   // Handle the visible button directly as well as keyboard submission.
-  document.getElementById('auth-submit').addEventListener('click', handleAuthSubmit);
   document.getElementById('close-auth-button').addEventListener('click', closeAuthScreen);
   document.getElementById('open-login-button').addEventListener('click', () => openAuthScreen('login'));
   document.getElementById('open-signup-button').addEventListener('click', () => openAuthScreen('signup'));
@@ -187,7 +186,7 @@ async function handleAuthSubmit(event) {
     showAuthMessage('กรุณากรอกอีเมลและรหัสผ่านให้ครบ', 'error');
     return;
   }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showAuthMessage('รูปแบบอีเมลไม่ถูกต้อง', 'error');
     return;
   }
