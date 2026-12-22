@@ -29,8 +29,8 @@
     <nav class="landing-nav">
         <a class="landing-brand" href="#" aria-label="My Flashcard Space"><span class="brand-mark">✦</span> My Flashcard Space</a>
         <div class="landing-nav-actions">
-            <button type="button" class="nav-login-button" id="open-login-button" onclick="document.getElementById('auth-screen').hidden=false; document.body.classList.add('auth-open');">Log in</button>
-            <button type="button" class="nav-signup-button" id="open-signup-button" onclick="document.getElementById('auth-screen').hidden=false; document.body.classList.add('auth-open'); if (typeof openAuthScreen === 'function') openAuthScreen('signup');">Get Started</button>
+            <button type="button" class="nav-login-button" id="open-login-button" onclick="if (typeof openAuthScreen === 'function') { openAuthScreen('login'); } else { document.getElementById('auth-screen').hidden=false; document.body.classList.add('auth-open'); document.getElementById('auth-title').textContent='Welcome'; document.getElementById('auth-description').textContent='Log in to access your flashcard projects'; }">Log in</button>
+            <button type="button" class="nav-signup-button" id="open-signup-button" onclick="if (typeof openAuthScreen === 'function') { openAuthScreen('signup'); } else { document.getElementById('auth-screen').hidden=false; document.body.classList.add('auth-open'); document.getElementById('auth-title').textContent='Create an Account'; document.getElementById('auth-description').textContent='Sign up to create your flashcard library.'; }">Get Started</button>
         </div>
     </nav>
     <section class="landing-hero">
