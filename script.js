@@ -136,7 +136,7 @@ function openAuthScreen(mode = 'login') {
   document.getElementById('auth-screen').hidden = false;
   document.body.classList.add('auth-open');
   showAuthMessage('');
-  setTimeout(() => document.getElementById('auth-email').focus(), 40);
+  setTimeout(() => document.getElementById(mode === 'signup' ? 'signup-email' : 'login-email').focus(), 40);
 }
 
 function closeAuthScreen() {
