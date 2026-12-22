@@ -1856,3 +1856,25 @@ body { background:#f2f9ff; color:var(--text); }
 .alphabet-mascot {pointer-events:none !important;}
 .auth-screen {z-index:99999;pointer-events:auto;}
 .auth-card {pointer-events:auto;}
+
+
+/* SKY BLUE LEARNING SPACE — consistent styling across every workspace screen */
+:root{--primary:#0879c9;--primary-hover:#0565a8;--bg:#f2f9ff;--card-bg:#fff;--text:#17345b;--text-light:#64809e;--line:#dcecf8;--accent-wash:#e7f4ff}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.96),transparent 35%),linear-gradient(160deg,#e7f6ff 0%,#f4faff 48%,#edf7ff 100%);color:#17345b}
+#app-container.container{width:min(1180px,calc(100% - 36px));max-width:1180px;align-items:stretch;justify-content:flex-start;gap:24px;padding:22px 0 60px}
+.account-bar{width:100%;box-sizing:border-box;border:1px solid #deedf7;border-radius:20px;background:rgba(255,255,255,.82);box-shadow:0 8px 26px rgba(33,91,133,.06);backdrop-filter:blur(12px)}
+.dashboard-header{text-align:left;margin:12px 0 6px}.dashboard-header h1{color:#12345f;text-align:left;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em}.dashboard-header .subtitle{text-align:left;color:#64809e}
+.workspace-section{width:100%;box-sizing:border-box}.section-heading{align-items:center;margin-bottom:22px}.section-heading h2,.project-title-block h2{color:#173b67;letter-spacing:-.035em}.section-heading p,.project-title-block>p:last-child{color:#6885a0}
+.project-card,.add-card-panel,.image-scan-panel,.study-launch-panel,.study-panel,.vocabulary-card,.empty-state,.project-modal,.study-card{border:1px solid #deedf7;border-radius:22px;box-shadow:0 10px 30px rgba(43,103,145,.07)}
+.project-card,.add-card-panel,.image-scan-panel,.vocabulary-card,.project-modal{background:#fff}.project-card{padding:25px;transition:transform .2s,border-color .2s,box-shadow .2s}.project-card:hover{transform:translateY(-3px);border-color:#b9dcf2;box-shadow:0 16px 35px rgba(43,103,145,.11)}
+.project-card h3{color:#173b67}.project-card p{color:#718ba3}.project-card-actions,.detail-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.project-card-actions{margin-top:15px}
+.project-open-button{padding:11px 15px;border-radius:12px;background:#0879c9;color:#fff;text-decoration:none}.project-open-button:hover{background:#0565a8;color:#fff}
+.project-rename-button,.secondary-button{border:1px solid #d7e8f4;border-radius:12px;background:#f5faff;color:#356487;padding:10px 14px;font-weight:750;cursor:pointer;transition:.2s}.project-rename-button:hover,.secondary-button:hover{border-color:#acd1e9;background:#eaf6ff;color:#0879c9}
+.primary-button,.auth-submit{background:#0879c9;border-color:#0879c9;border-radius:13px;box-shadow:0 7px 17px rgba(8,121,201,.15)}.primary-button:hover,.auth-submit:hover{background:#0565a8;border-color:#0565a8}
+.project-title-block{padding:24px 0 14px}.detail-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.danger-text-button{border-radius:12px;padding:10px 14px}
+.study-launch-panel{background:linear-gradient(135deg,#e8f6ff,#f5fbff);border-color:#d5eafa}.study-card{background:#fff;border-color:#dcecf8}.study-card.is-flipped{background:#eff8ff;border-color:#b9dcef}.study-progress-track{background:#dcecf8}.study-progress-track>div{background:#0879c9}
+.form-field input,.form-field textarea,.scan-review-area textarea,.modal-field input,.modal-field textarea{border:1px solid #dce8f1;border-radius:13px;background:#f7fbff;color:#17345b}
+.form-field input:focus,.form-field textarea:focus,.scan-review-area textarea:focus,.modal-field input:focus,.modal-field textarea:focus{border-color:#0879c9;box-shadow:0 0 0 3px rgba(8,121,201,.1);background:#fff;outline:none}
+.image-upload-dropzone{border:1.5px dashed #bcd9ed;border-radius:18px;background:#f7fbff}.image-upload-dropzone:hover{border-color:#0879c9;background:#edf7ff}
+.vocabulary-heading h3{color:#173b67}.vocabulary-card{border-color:#e0edf6}.modal-backdrop{backdrop-filter:blur(8px);background:rgba(20,57,88,.32)}.project-modal{border-color:rgba(255,255,255,.9);background:linear-gradient(155deg,#fff,#f4faff)}.modal-icon{background:#e8f5ff;color:#0879c9}.modal-eyebrow,.dashboard-eyebrow{color:#0879c9}.empty-state{background:rgba(255,255,255,.8);border-style:dashed}
+@media(max-width:760px){#app-container.container{width:calc(100% - 28px);padding-top:14px}.account-bar{align-items:flex-start;gap:12px}.detail-topbar{align-items:flex-start}.section-heading{align-items:flex-start;gap:14px}.project-card-actions{width:100%}.project-open-button,.project-rename-button{flex:1;text-align:center}}
