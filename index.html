@@ -119,7 +119,10 @@
     <section id="project-detail-view" class="workspace-section" hidden>
         <div class="detail-topbar">
             <button type="button" class="text-button" id="back-to-projects">← All Projects</button>
-            <button type="button" class="danger-text-button" id="delete-project-button">Delete Project</button>
+            <div class="detail-actions">
+                <button type="button" class="secondary-button" id="rename-current-project-button">✎ Rename Project</button>
+                <button type="button" class="danger-text-button" id="delete-project-button">Delete Project</button>
+            </div>
         </div>
         <div class="project-title-block">
             <p class="dashboard-eyebrow">FLASHCARD PROJECT</p>
@@ -241,15 +244,15 @@
     <section class="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
         <button type="button" class="modal-close-button" id="close-project-modal" aria-label="Close">×</button>
         <div class="modal-icon">✦</div>
-        <p class="modal-eyebrow">NEW WORKSPACE</p>
+        <p class="modal-eyebrow" id="project-modal-eyebrow">NEW WORKSPACE</p>
         <h2 id="project-modal-title">Create a New Project</h2>
-        <p class="modal-description">Start organizing your vocabulary with a new project.</p>
+        <p class="modal-description" id="project-modal-description">Start organizing your vocabulary with a new project.</p>
         <form id="project-form">
             <div class="modal-field">
                 <label for="project-name-input">Project Name <span>*</span></label>
                 <input id="project-name-input" type="text" maxlength="80" placeholder="e.g. English Vocabulary" required>
             </div>
-            <div class="modal-field">
+            <div class="modal-field" id="project-description-field">
                 <label for="project-description-input">Description <small>(Optional)</small></label>
                 <textarea id="project-description-input" rows="3" maxlength="250" placeholder="Add a short description of this project."></textarea>
             </div>
