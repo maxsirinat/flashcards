@@ -33,7 +33,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const authForm = document.getElementById('auth-form');
   authForm.addEventListener('submit', handleAuthSubmit);
-  // Handle the visible button directly as well as Enter-key form submission.
+  authForm.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleAuthSubmit(event);
+    }
+  });
+  // Handle the visible button directly as well as keyboard submission.
   document.getElementById('auth-submit').addEventListener('click', handleAuthSubmit);
   document.getElementById('close-auth-button').addEventListener('click', closeAuthScreen);
   document.getElementById('open-login-button').addEventListener('click', () => openAuthScreen('login'));
@@ -181,7 +187,7 @@ async function handleAuthSubmit(event) {
     showAuthMessage('Please enter both your email and password.', 'error');
     return;
   }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showAuthMessage('Please enter a valid email address.', 'error');
     document.getElementById('auth-email').focus();
     return;
