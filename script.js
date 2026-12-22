@@ -31,15 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Supabase initialization failed:', error);
   }
 
-  const authForm = document.getElementById('auth-form');
-  authForm.addEventListener('submit', handleAuthSubmit);
-  authForm.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      handleAuthSubmit(event);
-    }
-  });
-  // Handle the visible button directly as well as keyboard submission.
+  document.getElementById('login-form').addEventListener('submit', handleAuthSubmit);
+  document.getElementById('signup-form').addEventListener('submit', handleAuthSubmit);
   document.getElementById('close-auth-button').addEventListener('click', closeAuthScreen);
   document.getElementById('open-login-button').addEventListener('click', () => openAuthScreen('login'));
   document.getElementById('open-signup-button').addEventListener('click', () => openAuthScreen('signup'));
@@ -153,13 +146,13 @@ function closeAuthScreen() {
 
 function updateAuthModeUI() {
   const isSignup = authMode === 'signup';
-  document.getElementById('auth-title').textContent = isSignup ? 'Create an Account' : 'Welcome';
+  document.getElementById('auth-title').textContent = isSignup ? 'Create an Account' : 'Welcome Back';
   document.getElementById('auth-description').textContent = isSignup
-    ? 'Sign up to create your flashcard library.'
-    : 'Log in to access your flashcard projects';
-  document.getElementById('auth-submit').textContent = isSignup ? 'Sign up' : 'Log in';
-  document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
-  document.getElementById('auth-switch').firstChild.textContent = isSignup ? 'Already have an account? ' : 'Don't have an account?  ';
+    ? 'Create your account to start building flashcards.'
+    : 'Log in to access your flashcard projects.';
+  document.getElementById('login-form').hidden = isSignup;
+  document.getElementById('signup-form').hidden = !isSignup;
+  document.getElementById('auth-switch').firstChild.textContent = isSignup ? 'Already have an account? ' : "Don't have an account? ";
   document.getElementById('auth-switch-button').textContent = isSignup ? 'Log in' : 'Sign up';
 }
 
@@ -167,16 +160,18 @@ function toggleAuthMode() {
   authMode = authMode === 'login' ? 'signup' : 'login';
   updateAuthModeUI();
   showAuthMessage('');
+  const field = document.getElementById(authMode === 'signup' ? 'signup-email' : 'login-email');
+  setTimeout(() => field.focus(), 40);
 }
 
 async function handleAuthSubmit(event) {
   event.preventDefault();
   if (authRequestInProgress) return;
 
-  const button = document.getElementById('auth-submit');
-  const email = document.getElementById('auth-email').value.trim().toLowerCase();
-  const password = document.getElementById('auth-password').value;
-  const submittedMode = authMode;
+  const submittedMode = event.currentTarget.id === 'signup-form' ? 'signup' : 'login';
+  const email = document.getElementById(submittedMode + '-email').value.trim().toLowerCase();
+  const password = document.getElementById(submittedMode + '-password').value;
+  const button = document.getElementById(submittedMode + '-submit');
 
   if (!supabaseClient) {
     showAuthMessage('ระบบสมาชิกยังเชื่อมต่อไม่ได้ กรุณารีเฟรชหน้าเว็บแล้วลองอีกครั้ง', 'error');
@@ -204,7 +199,6 @@ async function handleAuthSubmit(event) {
     const result = submittedMode === 'signup'
       ? await supabaseClient.auth.signUp({ email, password })
       : await supabaseClient.auth.signInWithPassword({ email, password });
-
     if (result.error) throw result.error;
 
     let session = result.data?.session || null;
@@ -216,7 +210,7 @@ async function handleAuthSubmit(event) {
 
     if (!session?.user) {
       if (submittedMode === 'signup') {
-        showAuthMessage('สร้างบัญชีแล้ว แต่ Supabase ยังต้องยืนยันอีเมล กรุณาปิด Email confirmation ใน Supabase Authentication settings ก่อนจึงจะเข้าใช้งานได้ทันที', 'success');
+        showAuthMessage('สมัครสมาชิกแล้ว แต่ยังต้องยืนยันอีเมล กรุณาตรวจสอบอีเมล หรือปิด Confirm email ใน Supabase หากต้องการเข้าใช้งานทันที', 'success');
         return;
       }
       throw new Error('เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน');
@@ -234,7 +228,7 @@ async function handleAuthSubmit(event) {
   } finally {
     authRequestInProgress = false;
     button.disabled = false;
-    button.textContent = authMode === 'signup' ? 'Sign up' : 'Log in';
+    button.textContent = submittedMode === 'signup' ? 'Create account' : 'Log in';
   }
 }
 
