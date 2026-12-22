@@ -14,15 +14,22 @@
         <p class="auth-eyebrow">MY FLASHCARD SPACE</p>
         <h1 id="auth-title">Welcome</h1>
         <p class="auth-description" id="auth-description">Log in to access your flashcard projects</p>
-        <form id="auth-form">
-            <label for="auth-email">Email</label>
-            <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-            <label for="auth-password">Password</label>
-            <input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required>
-            <button id="auth-submit" class="auth-submit" type="submit">Log in</button>
+        <form id="login-form" class="auth-form">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" autocomplete="username" placeholder="you@example.com" required>
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="Your password" required>
+            <button id="login-submit" class="auth-submit" type="submit">Log in</button>
+        </form>
+        <form id="signup-form" class="auth-form" hidden>
+            <label for="signup-email">Email</label>
+            <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="signup-password">Create password</label>
+            <input id="signup-password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required>
+            <button id="signup-submit" class="auth-submit" type="submit">Create account</button>
         </form>
         <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
-        <p class="auth-switch" id="auth-switch">Don't have an account?  <button type="button" id="auth-switch-button">Sign up</button></p>
+        <p class="auth-switch" id="auth-switch">Don't have an account? <button type="button" id="auth-switch-button">Sign up</button></p>
     </div>
 </section>
 <main id="public-landing" class="public-landing">
