@@ -14,6 +14,7 @@ let studyQueue = [];
 let studyTotal = 0;
 let studyFlipped = false;
 let authRequestInProgress = false;
+let projectModalMode = 'create';
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
@@ -49,6 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
     openProjectModal();
   });
   document.getElementById('project-form').addEventListener('submit', createProject);
+  document.getElementById('rename-current-project-button').addEventListener('click', () => {
+    if (currentProject) openRenameProjectModal(currentProject);
+  });
   document.getElementById('close-project-modal').addEventListener('click', closeProjectModal);
   document.getElementById('cancel-project-modal').addEventListener('click', closeProjectModal);
   document.getElementById('project-modal').addEventListener('click', (event) => {
@@ -293,24 +297,60 @@ function renderProjects(items) {
     const description = document.createElement('p');
     description.textContent = project.description || 'No description';
 
+    const actions = document.createElement('div');
+    actions.className = 'project-card-actions';
     const openButton = document.createElement('button');
     openButton.type = 'button';
     openButton.className = 'project-open-button';
     openButton.textContent = 'Open Project →';
     openButton.addEventListener('click', () => openProject(project));
-
-    card.append(icon, title, description, openButton);
+    const renameButton = document.createElement('button');
+    renameButton.type = 'button';
+    renameButton.className = 'project-rename-button';
+    renameButton.textContent = '✎ Rename';
+    renameButton.addEventListener('click', () => openRenameProjectModal(project));
+    actions.append(openButton, renameButton);
+    card.append(icon, title, description, actions);
     list.appendChild(card);
   });
 }
 
 function openProjectModal() {
+  projectModalMode = 'create';
+  window.renameProjectId = null;
   const modal = document.getElementById('project-modal');
   modal.hidden = false;
   document.body.classList.add('modal-open');
   document.getElementById('project-form').reset();
+  document.getElementById('project-modal-eyebrow').textContent = 'NEW WORKSPACE';
+  document.getElementById('project-modal-title').textContent = 'Create a New Project';
+  document.getElementById('project-modal-description').textContent = 'Start organizing your vocabulary with a new project.';
+  document.getElementById('project-description-field').hidden = false;
+  document.getElementById('submit-project-button').textContent = 'Create Project';
   setProjectModalMessage('');
   setTimeout(() => document.getElementById('project-name-input').focus(), 30);
+}
+
+function openRenameProjectModal(project) {
+  if (!currentUser || !project) return;
+  projectModalMode = 'rename';
+  window.renameProjectId = project.id;
+  const modal = document.getElementById('project-modal');
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  document.getElementById('project-form').reset();
+  document.getElementById('project-name-input').value = project.title || '';
+  document.getElementById('project-modal-eyebrow').textContent = 'EDIT WORKSPACE';
+  document.getElementById('project-modal-title').textContent = 'Rename Project';
+  document.getElementById('project-modal-description').textContent = 'Choose a new name for this project. Your vocabulary will stay unchanged.';
+  document.getElementById('project-description-field').hidden = true;
+  document.getElementById('submit-project-button').textContent = 'Save Name';
+  setProjectModalMessage('');
+  setTimeout(() => {
+    const field = document.getElementById('project-name-input');
+    field.focus();
+    field.select();
+  }, 30);
 }
 
 function closeProjectModal() {
@@ -327,9 +367,52 @@ function setProjectModalMessage(message, type = '') {
   element.className = 'modal-message' + (type ? ' ' + type : '');
 }
 
+async function saveProjectRename() {
+  const titleInput = document.getElementById('project-name-input');
+  const cleanTitle = titleInput.value.trim();
+  const button = document.getElementById('submit-project-button');
+  const targetProject = projects.find(project => String(project.id) === String(window.renameProjectId));
+  if (!cleanTitle) {
+    setProjectModalMessage('Please enter a project name.', 'error');
+    titleInput.focus();
+    return;
+  }
+  if (!targetProject) {
+    setProjectModalMessage('Could not find this project. Please refresh and try again.', 'error');
+    return;
+  }
+  button.disabled = true;
+  button.textContent = 'Saving...';
+  setProjectModalMessage('');
+  const { data, error } = await supabaseClient.from('flashcard_projects')
+    .update({ title: cleanTitle })
+    .eq('id', targetProject.id)
+    .select('id, title, description, created_at')
+    .single();
+  if (error) {
+    setProjectModalMessage('Failed to rename project: ' + explainDatabaseError(error), 'error');
+    button.disabled = false;
+    button.textContent = 'Save Name';
+    return;
+  }
+  if (currentProject && String(currentProject.id) === String(data.id)) {
+    currentProject = data;
+    document.getElementById('current-project-title').textContent = data.title;
+  }
+  closeProjectModal();
+  setMessage('projects-message', 'Project renamed successfully.', 'success');
+  await loadProjects();
+  button.disabled = false;
+  button.textContent = 'Create Project';
+}
+
 async function createProject(event) {
   event.preventDefault();
   if (!currentUser) return;
+  if (projectModalMode === 'rename') {
+    await saveProjectRename();
+    return;
+  }
 
   const titleInput = document.getElementById('project-name-input');
   const descriptionInput = document.getElementById('project-description-input');
