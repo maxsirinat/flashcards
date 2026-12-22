@@ -173,67 +173,62 @@ function toggleAuthMode() {
 async function handleAuthSubmit(event) {
   event.preventDefault();
   if (authRequestInProgress) return;
-  if (!supabaseClient) {
-    showAuthMessage('Sign-in service is unavailable. Please refresh the page and try again.', 'error');
-    return;
-  }
 
-  const submittedMode = authMode;
-  const email = document.getElementById('auth-email').value.trim();
-  const password = document.getElementById('auth-password').value;
   const button = document.getElementById('auth-submit');
+  const email = document.getElementById('auth-email').value.trim().toLowerCase();
+  const password = document.getElementById('auth-password').value;
+  const submittedMode = authMode;
 
-  if (!email || !password) {
-    showAuthMessage('Please enter both your email and password.', 'error');
+  if (!supabaseClient) {
+    showAuthMessage('ระบบสมาชิกยังเชื่อมต่อไม่ได้ กรุณารีเฟรชหน้าเว็บแล้วลองอีกครั้ง', 'error');
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showAuthMessage('Please enter a valid email address.', 'error');
-    document.getElementById('auth-email').focus();
+  if (!email || !password) {
+    showAuthMessage('กรุณากรอกอีเมลและรหัสผ่านให้ครบ', 'error');
+    return;
+  }
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    showAuthMessage('รูปแบบอีเมลไม่ถูกต้อง', 'error');
     return;
   }
   if (submittedMode === 'signup' && password.length < 6) {
-    showAuthMessage('Password must be at least 6 characters long.', 'error');
-    document.getElementById('auth-password').focus();
+    showAuthMessage('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร', 'error');
     return;
   }
 
   authRequestInProgress = true;
   button.disabled = true;
-  button.textContent = submittedMode === 'signup' ? 'Creating account...' : 'Logging in...';
-  showAuthMessage(submittedMode === 'signup' ? 'Creating your account...' : 'Checking your login details...');
+  button.textContent = submittedMode === 'signup' ? 'กำลังสร้างบัญชี...' : 'กำลังเข้าสู่ระบบ...';
+  showAuthMessage(submittedMode === 'signup' ? 'กำลังสร้างบัญชีของคุณ...' : 'กำลังตรวจสอบบัญชี...');
 
   try {
-    let timeoutId;
-    const authRequest = submittedMode === 'signup'
-      ? supabaseClient.auth.signUp({ email, password })
-      : supabaseClient.auth.signInWithPassword({ email, password });
-    const authResult = await Promise.race([
-      authRequest,
-      new Promise((_, reject) => {
-        timeoutId = window.setTimeout(() => reject(new Error('The sign-in request timed out. Please check your internet connection and try again.')), 15000);
-      })
-    ]).finally(() => window.clearTimeout(timeoutId));
-    if (authResult.error) throw authResult.error;
+    const result = submittedMode === 'signup'
+      ? await supabaseClient.auth.signUp({ email, password })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
 
-    if (submittedMode === 'signup' && !authResult.data?.session) {
-      showAuthMessage('Account created. Check your email if confirmation is required, then log in.', 'success');
-      return;
+    if (result.error) throw result.error;
+
+    let session = result.data?.session || null;
+    if (!session) {
+      const sessionResult = await supabaseClient.auth.getSession();
+      if (sessionResult.error) throw sessionResult.error;
+      session = sessionResult.data?.session || null;
     }
 
-    // Use the session returned by the login request directly. A second
-    // getSession() call can race with the auth-state callback.
-    const activeSession = authResult.data?.session;
-    if (!activeSession?.user) {
-      throw new Error('No active session was returned. Check whether email confirmation is required, then try again.');
+    if (!session?.user) {
+      if (submittedMode === 'signup') {
+        showAuthMessage('สร้างบัญชีแล้ว แต่ Supabase ยังต้องยืนยันอีเมล กรุณาปิด Email confirmation ใน Supabase Authentication settings ก่อนจึงจะเข้าใช้งานได้ทันที', 'success');
+        return;
+      }
+      throw new Error('เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน');
     }
 
-    currentUser = activeSession.user;
-    showAuthenticatedApp(activeSession.user);
+    currentUser = session.user;
+    showAuthenticatedApp(session.user);
     closeAuthScreen();
     await loadProjects();
   } catch (error) {
-    // Keep the login dialog open so the user can read and correct the problem.
+    console.error('Authentication error:', error);
     document.getElementById('auth-screen').hidden = false;
     document.body.classList.add('auth-open');
     showAuthMessage(getFriendlyAuthError(error), 'error');
